@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 using SubApp1.Services;
 using SubApp1.ViewModels;
 using SubApp1.Models;
@@ -27,8 +28,7 @@ public class DashboardController : Controller
     {
         try
         {
-            var userId = "1"; 
-            // TODO: replace with the logged-in user's id
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             var model = await _service.GetDashboardAsync(userId);
 
 
