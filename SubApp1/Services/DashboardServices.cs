@@ -14,7 +14,7 @@ public class DashboardService
     public DashboardService(QuizDbContext db) => _db = db;
 
     //Loads all courses with their quizzes and questions, finds the users best percentage per quiz from their attempts, and maps everything into DashboardViewModel.
-    public async Task<DashboardViewModel> GetDashboardAsync(string? userId)
+    public async Task<DashboardViewModel> GetDashboardAsync(int userId)
     {
         var courses = await _db.Courses
             .AsNoTracking()
@@ -26,22 +26,20 @@ public class DashboardService
 
         // Best percentage per quiz for this user (best attempt counts)
         var bestByQuiz = new Dictionary<int, double>();
-        if (int.TryParse(userId, out var parsedUserId))
-        {
-            var attempts = await _db.QuizAttempts
-                .AsNoTracking()
-                .Include(a => a.Result)
-                .Where(a => a.UserId == parsedUserId && a.Result != null && a.Result.MaximumPoints > 0)
-                .ToListAsync();
 
-            bestByQuiz = attempts
-                .GroupBy(a => a.QuizId)
-                .ToDictionary(g => g.Key, g => g.Max(a => (double)a.Result!.Percentage));
+        var attempts = await _db.QuizAttempts
+            .AsNoTracking()
+            .Include(a => a.Result)
+            .Where(a => a.UserId == userId && a.Result != null && a.Result.MaximumPoints > 0)
+            .ToListAsync();
 
-            attemptsByQuiz = attempts
-                .GroupBy(a => a.QuizId)
-                .ToDictionary(g => g.Key, g => g.Count());
-    }
+        bestByQuiz = attempts
+            .GroupBy(a => a.QuizId)
+            .ToDictionary(g => g.Key, g => g.Max(a => (double)a.Result!.Percentage));
+
+        attemptsByQuiz = attempts
+            .GroupBy(a => a.QuizId)
+            .ToDictionary(g => g.Key, g => g.Count());
         
         return new DashboardViewModel
         {
