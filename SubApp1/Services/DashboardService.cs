@@ -46,6 +46,7 @@ public class DashboardService
             Courses = courses.Select(c => new CourseSummaryViewModel
             {
                 Id = c.Id,
+                Code = c.Code,
                 Title = c.Name,
                 Quizzes = c.Quizzes.Select(q => new QuizSummaryViewModel
                 {
@@ -79,11 +80,13 @@ public class DashboardService
             .Select(c => new CourseSummaryViewModel
             {
                 Id = c.Id,
+                Code = c.Code, 
                 Title = c.Title,
                 Quizzes = c.Quizzes
                     .Where(q => query == ""
+                                || c.Code.Contains(query, StringComparison.OrdinalIgnoreCase)
                                 || c.Title.Contains(query, StringComparison.OrdinalIgnoreCase)
-                                || q.Title.??(query, StringComparison.OrdinalIgnoreCase))
+                                || q.Title.Contains(query, StringComparison.OrdinalIgnoreCase))
                     .Where(q => MatchesStatus(q, status))
                     .ToList()
             })

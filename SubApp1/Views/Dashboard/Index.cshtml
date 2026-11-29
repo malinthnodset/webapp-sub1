@@ -1,10 +1,25 @@
-<!--Displays the DashboardViewModel as course accordion with quiz links, and each quiz link currently points to QuizController.Take-->
+<!-- Dashboard: every course with its quizzes and the student's progress.
+    Same layout, text and colours as DashboardPage.tsx in Subapp 2. -->
 @model SubApp1.ViewModels.DashboardViewModel;
 @{
     ViewData["Title"] = "Dashboard";
 }
 
-<h1 class="mb-4">My Courses</h1>
+@section Styles {
+    <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="mb-0">My courses</h1>
+    <!-- Only teachers can create courses and quizzes -->
+    @if (Model.IsTeacher)
+    {
+        <div class="d-flex gap-2">
+            <a asp-controller="Quiz" asp-action="Create" class="btn btn-primary">+ New quiz</a>
+            <a asp-controller="Course" asp-action="Create" class="btn btn-primary">+ New course</a>
+        </div>
+    }
+</div>
 
 <!--displays error alert if the controller stored an error message-->
 @if (TempData["Error"] != null)
@@ -12,119 +27,135 @@
     <div class="alert alert-danger">@TempData["Error"]</div>
 }
 
-<!-- Filter form: GET puts the choices in the URL, so filters can be bookmarked and the back button works -->
-<form method="get" asp-action="Index" class="row g-2 mb-4">
-    <div class="col-md-5">
-        <input type="search" name="all" value="@Model.Search" class="form-control"
-               placeholder="Search course or quiz" aria-label="Search course or quiz" />
-    </div>
-    <div class="col-md-3">
-        <!-- value="" arrives as null, which means "all courses" -->
-        <select name="courseId" class="form-select" aria-label="Course">
-            <option value="">All courses</option>
-            @foreach (var c in Model.AllCourses)
+<!-- GET puts the choices in the URL, so filters can be bookmarked and the back button works -->
+<form method="get" asp-action="Index" class="dashboard-filters" role="search">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label for="searchQuery" class="form-label">Search</label>
+            <input type="search" id="searchQuery" name="all" value="@Model.Search" class="form-control"
+                   placeholder="Course code, course name or quiz" />
+        </div>
+        <div class="col-md-3">
+            <label for="courseFilter" class="form-label">Course</label>
+            <!-- value="" arrives as null, which means "all courses" -->
+            <select id="courseFilter" name="courseId" class="form-select">
+                <option value="">All courses</option>
+                @foreach (var c in Model.AllCourses)
+                {
+                    <option value="@c.Id" selected="@(Model.CourseId == c.Id)">@c.Code</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label for="statusFilter" class="form-label">Status</label>
+            <select id="statusFilter" name="status" class="form-select">
+                <option value="all">All quizzes</option>
+                <option value="completed" selected="@(Model.Status == "completed")">Completed (60%+)</option>
+                <option value="in-progress" selected="@(Model.Status == "in-progress")">In progress (under 60%)</option>
+                <option value="not-started" selected="@(Model.Status == "not-started")">Not started</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <!-- Subapp 2 filters while you type (React state); MVC needs a submit button -->
+            <button type="submit" class="btn btn-primary flex-fill">Filter</button>
+            @if (Model.FiltersUsed)
             {
-                <option value="@c.Id" selected="@(Model.CourseId == c.Id)">@c.Title</option>
+                <a asp-action="Index" class="btn btn-outline-dark flex-fill">Reset</a>
             }
-        </select>
-    </div>
-    <div class="col-md-2">
-        <select name="status" class="form-select" aria-label="Status">
-            <option value="all">All statuses</option>
-            <option value="completed" selected="@(Model.Status == "completed")">Completed</option>
-            <option value="in-progress" selected="@(Model.Status == "in-progress")">In progress</option>
-            <option value="not-started" selected="@(Model.Status == "not-started")">Not started</option>
-        </select>
-    </div>
-    <div class="col-md-2 d-flex gap-2">
-        <button type="submit" class="btn btn-primary">Filter</button>
-        @if (Model.FiltersUsed)
-        {
-            <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
-        }
+        </div>
     </div>
 </form>
 
-@if (Model.FiltersUsed && !Model.Courses.Any())
+@if (!Model.Courses.Any())
 {
-    <p class="text-muted">No quizzes match your filters.</p>
+    <p class="text-muted">
+        @(Model.FiltersUsed ? "No courses or quizzes match your search." : "There are no courses yet.")
+    </p>
 }
 
-<div class="accordion" id="courseAccordion">
-    <!--Course items: loops over every course and renders each one as collapsible accordion item with its quiz count and a "checkmark" completion badge-->
-    @foreach (var course in Model.Courses)
-    {
-        var collapseId = $"course-{course.Id}";
-        <div class="accordion-item shadow-sm mb-3">
-            <h2 class="accordion-header">
-                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                        data-bs-target="#@collapseId">
-                    <span class="flex-grow-1 fw-semibold">@course.Title</span>
-                    <span class="badge bg-secondary me-3">@course.QuizCount Quiz to complete</span>
-                    @if (course.IsCompleted)
+@foreach (var course in Model.Courses)
+{
+    <!-- <details> = a built-in open/close box (no JavaScript needed).
+         It opens automatically while filtering, so you see what matched. -->
+    <details class="dashboard-course" open="@Model.FiltersUsed">
+        <summary class="dashboard-course__title">
+            <span class="flex-grow-1"><strong>@course.Code</strong> @course.Title</span>
+            <span class="badge bg-secondary">@course.QuizCount @(course.QuizCount == 1 ? "quiz" : "quizzes")</span>
+            @if (course.IsCompleted)
+            {
+                <span class="badge bg-success" title="All quizzes completed">✓</span>
+            }
+            else
+            {
+                <span class="badge bg-danger" title="Not all quizzes completed">✗</span>
+            }
+        </summary>
+
+        <!-- Teachers edit and delete courses -->
+        @if (Model.IsTeacher)
+        {
+            <div class="p-2 d-flex gap-2">
+                <a asp-controller="Course" asp-action="Edit" asp-route-id="@course.Id"
+                   class="btn btn-sm btn-outline-dark">Edit course</a>
+                <!-- uses form for antiforgery token -->
+                <form asp-controller="Course" asp-action="Delete" asp-route-id="@course.Id" method="post"
+                      onsubmit="return confirm('Delete this course and its quizzes?');">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete course</button>
+                </form>
+            </div>
+        }
+                
+        <ul class="list-group list-group-flush">
+            @foreach (var quiz in course.Quizzes)
+            {
+                <li class="list-group-item d-flex align-items-center gap-3">
+                    <span class="flex-grow-1">@quiz.Title</span>
+                    <span class="badge bg-light text-dark border">@quiz.QuestionCount questions</span>
+
+                    @if (quiz.HasAttempts)
                     {
-                        <span class="badge bg-success fs-6">✓</span>
+                        <span class="small text-muted">
+                            Best @quiz.BestPercentage.ToString("0")% · @quiz.AttemptCount attempt@(quiz.AttemptCount == 1 ? "" : "s")
+                        </span>
                     }
                     else
                     {
-                        <span class="badge bg-danger fs-6">✗</span>
+                        <span class="small text-muted">Not started</span>
                     }
-                </button>
-            </h2>
-            <div id="@collapseId" class="accordion-collapse collapse" data-bs-parent="#courseAccordion">
-                <!-- To edit/delete a course -->
-                @if (Model.IsTeacher)
-                {
-                    <div class="p-2 d-flex gap-2">
-                        <a asp-controller="Course" asp-action="Edit" asp-route-id="@course.Id"
-                           class="btn btn-sm btn-outline-secondary">Edit course</a>
-                        <!-- uses form for antiforgery token -->
-                        <form asp-controller="Course" asp-action="Delete" asp-route-id="@course.Id" method="post"
-                              onsubmit="return confirm('Delete this course and its quizzes?');">
-                            <button class="btn btn-sm btn-outline-danger">Delete course</button>
-                        </form>
-                    </div>
-                }
-                
-                <ul class="list-group list-group-flush">
-                    <!--Quiz items: loops over a courses quizzes and renders each one as a list row with a link to the quiz, its question count, and completion status-->
-                    @foreach (var quiz in course.Quizzes)
-                    { //Link to quiz
-                        <li class="list-group-item d-flex align-items-center">
-                            <a asp-controller="Quiz" asp-action="@(quiz.HasAttempts ? "Result" : "Take")"
-                               asp-route-id="@quiz.Id" class="flex-grow-1 text-decoration-none">
-                                @quiz.Title
-                            </a>
-                            <span class="badge bg-light text-dark border me-3">@quiz.QuestionCount Questions</span>
-                            <span class="text-muted small me-3">@quiz.BestPercentage.ToString("0")%</span>
-                            <span class="text-muted small me-3">@quiz.AttemptCount attempt@(quiz.AttemptCount == 1 ? "" :"s")</span>
-                                @if (quiz.IsCompleted)
-                                {
-                                    <span class="badge bg-success">✓</span>
-                                }
-                                else
-                                {
-                                    <span class="badge bg-danger">✗</span>
-                                }
 
-                                <!-- Delete quiz button -->
-                                @if (Model.IsTeacher)
-                                {
-                                    <form asp-controller="Quiz" asp-action="Delete" asp-route-id="@quiz.Id" method="post" class="ms-3"
-                                          onsubmit="return confirm('Delete this quiz? Its questions and all student attempts and results will be deleted too.');">
-                                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
-                                    </form>
-                                }
-                            </li>
-                        }
-                        
-                        <!--Shows a message if the course has no quizzes -->
-                        @if (!course.Quizzes.Any())
-                        {
-                            <li class="list-group-item text-muted">No quizzes yet</li>
-                        }
-                    </ul>
-                </div>
-            </div>
-        }
-    </div>
+                    <!-- Teachers delete quizzes, students take them -->
+                    @if (Model.IsTeacher)
+                    {
+                        <form asp-controller="Quiz" asp-action="Delete" asp-route-id="@quiz.Id" method="post"
+                            onsubmit="return confirm('Are you sure you want to delete this quiz? All attempts on it are deleted too.');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <div class="d-flex gap-2">
+                            <!-- Show result only after an attempt: QuizController.Result shows the latest one -->
+                            @if (quiz.HasAttempts)
+                            {
+                                <a asp-controller="Quiz" asp-action="Result" asp-route-id="@quiz.Id"
+                                class="btn btn-sm btn-outline-dark"
+                                aria-label="Show result for @quiz.Title">Show result</a>
+                            }
+                            <a asp-controller="Quiz" asp-action="Take" asp-route-id="@quiz.Id"
+                            class="btn btn-sm btn-primary"
+                            aria-label="@(quiz.HasAttempts ? "Try again" : "Start") @quiz.Title">
+                                @(quiz.HasAttempts ? "Try again" : "Start")
+                            </a>
+                        </div>
+                    }
+                </li>
+            }
+
+            @if (!course.Quizzes.Any())
+            {
+                <li class="list-group-item text-muted">No quizzes yet</li>
+            }
+        </ul>
+    </details>
+    }   
+</div>
