@@ -1,4 +1,7 @@
 :root {
+  /* The body font is used in the panel and navbar, and in the quiz questions. */
+  --body-font: "Atkinson Hyperlegible", system-ui, sans-serif;
+
   /* Pixel scale: every sprite is shown at a whole-number multiple of its own size */
   --px: 3;
 
@@ -16,6 +19,7 @@
   --z-scene: 0;
   --z-content: 2;
 }
+
 
 /* Wide screens get bigger pixels */
 @media (min-width: 1600px) {
