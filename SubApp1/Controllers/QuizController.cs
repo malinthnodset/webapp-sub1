@@ -111,7 +111,7 @@ public class QuizController : Controller
     // Helper method - Used by drop down menu on the create quiz-page
     private async Task LoadCourses(CreateQuizViewModel vm)
     {
-        var courses = await _courseRepository.GetAllCourses();
+        var courses = await _courseRepository.GetAllCourses() ?? new List<Course>(); // if null, return empty list
         vm.Courses = new SelectList(courses, "Id", "Code");
     }
 
