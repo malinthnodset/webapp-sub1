@@ -4,8 +4,6 @@
 	ViewData["Title"] = Model.Title; // Show the quiz title in the shared layout
 }
 
-
-
 <!-- HTML setup for the quiz itself -->
 <div class="take-quiz-page">
 	<div class="take-quiz-shell">
@@ -22,7 +20,6 @@
 		</header>
 
 		<form asp-controller="Quiz" asp-action="Submit" method="post" id="take-quiz-form">
-			@Html.AntiForgeryToken()
 			<input type="hidden" asp-for="QuizId" />
 
 			<div asp-validation-summary="ModelOnly" role="alert" class="take-quiz-summary"></div>

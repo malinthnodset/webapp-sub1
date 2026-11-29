@@ -1,6 +1,5 @@
-<!-- Dashboard: every course with its quizzes and the student's progress.
-    Same layout, text and colours as DashboardPage.tsx in Subapp 2. -->
-@model SubApp1.ViewModels.DashboardViewModel;
+<!-- Dashboard: every course with its quizzes and the student's progress. Same layout, text and colours as DashboardPage.tsx in Subapp 2. -->
+@model SubApp1.ViewModels.DashboardViewModel
 @{
     ViewData["Title"] = "Dashboard";
 }
@@ -32,7 +31,7 @@
     <div class="row g-3 align-items-end">
         <div class="col-md-4">
             <label for="searchQuery" class="form-label">Search</label>
-            <input type="search" id="searchQuery" name="all" value="@Model.Search" class="form-control"
+            <input type="search" id="searchQuery" name="search" value="@Model.Search" class="form-control"
                    placeholder="Course code, course name or quiz" />
         </div>
         <div class="col-md-3">
@@ -157,5 +156,4 @@
             }
         </ul>
     </details>
-    }   
-</div>
+    }
