@@ -98,7 +98,7 @@ public class QuizController : Controller
         var quiz = await _quizRepository.GetQuizById(id);
         if (quiz == null)
         {
-            _logger.LogWarning("Edit requested for course {@id}, but it was not found", id);
+            _logger.LogWarning("Edit requested for quiz {@id}, but it was not found", id);
             return NotFound();
         }
 
