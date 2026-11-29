@@ -32,14 +32,6 @@ public static class DBInit
             Email = "alice@hansen.no",
             NormalizedEmail = "ALICE@HANSEN.NO"
         };
-        var student = new User
-        {
-            Name = "Bob Johansen",
-            UserName = "bob@johansen.no",
-            NormalizedUserName = "BOB@JOHANSEN.NO",
-            Email = "bob@johansen.no",
-            NormalizedEmail = "BOB@JOHANSEN.NO"
-        };
 
         var mvcQuiz = new Quiz
         {
@@ -125,7 +117,7 @@ public static class DBInit
             }
         };
 
-        context.Users.AddRange(teacher, student);
+        context.Users.AddRange(teacher);
         context.Courses.AddRange(courseOne, courseTwo, courseThree);
         context.Quizzes.AddRange(mvcQuiz, efQuiz, reactQuiz, htmlQuiz);
         await context.SaveChangesAsync();
