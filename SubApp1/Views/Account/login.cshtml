@@ -1,35 +1,42 @@
 @model SubApp1.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "Log in";
+}
 
-<h2>Login</h2>
-<div class="row">
-    <div class="col-md-6">
-        <form asp-action="Login" method="post">
-            <!-- Hidden input preserves ReturnUrl across form posts -->
-            <input type="hidden" asp-for="ReturnUrl" />
+<!-- Same layout as LoginPage.tsx in Subapp 2: centred, max 500px wide -->
+<div class="mx-auto" style="max-width: 500px;">
+    <h1>Log in</h1>
 
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <form asp-action="Login" method="post">
+        <!-- Hidden input preserves ReturnUrl across form posts -->
+        <input type="hidden" asp-for="ReturnUrl" />
 
-            <div class="mb-3">
-                <label asp-for="Email" class="form-label"></label>
-                <input asp-for="Email" class="form-control" />
-                <span asp-validation-for="Email" class="text-danger"></span>
-            </div>
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
-            <div class="mb-3">
-                <label asp-for="Password" class="form-label"></label>
-                <input asp-for="Password" class="form-control" />
-                <span asp-validation-for="Password" class="text-danger"></span>
-            </div>
+        <div class="mb-3">
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" class="form-control" placeholder="you@example.com" />
+            <span asp-validation-for="Email" class="text-danger"></span>
+        </div>
 
-            <div class="mb-3 form-check">
-                <input asp-for="RememberMe" class="form-check-input" />
-                <label asp-for="RememberMe" class="form-check-label"></label>
-            </div>
+        <div class="mb-3">
+            <label asp-for="Password" class="form-label"></label>
+            <input asp-for="Password" class="form-control" placeholder="Password" />
+            <span asp-validation-for="Password" class="text-danger"></span>
+        </div>
 
-            <button type="submit" class="btn btn-primary">Log in</button>
+        <div class="mb-3 form-check">
+            <input asp-for="RememberMe" class="form-check-input" />
+            <label asp-for="RememberMe" class="form-check-label"></label>
+        </div>
 
-            <a asp-controller="Account" asp-action="Register" class="btn btn-primary">Register</a></form>
-    </div>
+        <button type="submit" class="btn btn-primary">Log in</button>
+    </form>
+
+    <!-- Same as LoginPage.tsx in Subapp 2: a text link under the form, not a second button -->
+    <p class="mt-3">
+        No account yet? <a asp-controller="Account" asp-action="Register">Register here</a>.
+    </p>
 </div>
 
 @section Scripts {
