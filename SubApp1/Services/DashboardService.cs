@@ -58,4 +58,48 @@ public class DashboardService
             }).ToList()
         };
     }
+
+    // Filters the dashboard on three parameters at once: search text, course and completion status.
+    // Runs in memory because BestPercentage (needed for status) is calculated in C#, not stored in the database.
+    public DashboardViewModel ApplyFilters(DashboardViewModel model, string? search, int? courseId, string status)
+    {
+        var query = search?.Trim() ?? "";
+
+        // Remember the choices so the form shows them after reload
+        model.Search = query;
+        model.CourseId = courseId;
+        model.Status = status;
+        model.FiltersUsed = query != "" || courseId != null || status != "all";
+        model.AllCourses = model.Courses;
+
+        model.Courses = model.Courses
+            // 1) Course dropdown: keep all courses, or only the chosen one
+            .Where(c => courseId == null || c.Id == courseId)
+            // 2) Search text + status work on the quizzes inside each course
+            .Select(c => new CourseSummaryViewModel
+            {
+                Id = c.Id,
+                Title = c.Title,
+                Quizzes = c.Quizzes
+                    .Where(q => query == ""
+                                || c.Title.Contains(query, StringComparison.OrdinalIgnoreCase)
+                                || q.Title.??(query, StringComparison.OrdinalIgnoreCase))
+                    .Where(q => MatchesStatus(q, status))
+                    .ToList()
+            })
+            // 3) Hide courses with no matching quizzes, but only while filtering
+            .Where(c => c.Quizzes.Count > 0 || !model.FiltersUsed)
+            .ToList();
+
+        return model;
+    }
+
+    // Translates the status dropdown value into a rule; an unknown value shows everything
+    private static bool MatchesStatus(QuizSummaryViewModel quiz, string status) => status switch
+    {
+        "completed"   => quiz.IsCompleted,
+        "in-progress" => quiz.HasAttempts && !quiz.IsCompleted,
+        "not-started" => !quiz.HasAttempts,
+        _             => true
+    };
 }
