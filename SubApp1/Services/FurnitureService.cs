@@ -35,7 +35,7 @@ public class FurnitureService : IFurnitureService
         {
             var completed = await CountCompletedQuizzesAsync(userId);
             var totalAttempts = await _db.QuizAttempts.CountAsync(a => a.UserId == userId);
-            result.CasJustFreed = totalAttempts == 1;
+            result.CatJustFreed = totalAttempts == 1;
 
             var owned = await _db.StudentFurnitures.CountAsync(sf => sf.UserId == userId);
             if (!UnlockRules.ShouldUnlockFurniture(completed, owned))

@@ -30,7 +30,7 @@ public class CourseRepository : ICourseRepository
         }
     }
 
-    public async Task<IEnumerable<Course>> GetAllCourses()
+    public async Task<IEnumerable<Course>?> GetAllCourses()
     {
         try
         {
@@ -38,7 +38,7 @@ public class CourseRepository : ICourseRepository
         }
         catch (Exception e)
         {
-            _logger.LogError("[QuizRepository] courses ToListAsync() failed when GetAllCourses(), error message: {e}", e.Message);
+            _logger.LogError("[CourseRepository] courses ToListAsync() failed when GetAllCourses(), error message: {e}", e.Message);
             throw;
         }
     }
@@ -51,7 +51,7 @@ public class CourseRepository : ICourseRepository
         }
         catch (Exception e)
         {
-            _logger.LogError("[QuizRepository] GetCourseById for course {@id} failed, error message: {e}", id, e.Message);
+            _logger.LogError("[CourseRepository] GetCourseById for course {@id} failed, error message: {e}", id, e.Message);
             throw;
         }
     }
