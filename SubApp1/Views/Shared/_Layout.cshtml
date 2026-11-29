@@ -15,6 +15,7 @@
     @await RenderSectionAsync("Styles", required: false)
     <script src="~/lib/jquery/dist/jquery.min.js" defer></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js" defer></script>
+    <script src="~/js/scene.js" defer></script>
     <link rel="stylesheet" href=""
 </head>
 
@@ -22,7 +23,6 @@
     <a class="visually-hidden-focusable" href="#main">Skip to content</a>
 
     @* The room is fixed behind everything. Enabled in step 4. *@
-     @await Component.InvokeAsync("Scene") 
     <header>
         <nav class="navbar navbar-expand-sm pixel-nav">
             <div class="container-fluid">
@@ -55,7 +55,7 @@
             @RenderBody()
         </div>        
     </main>
-
+    @await Component.InvokeAsync("Scene") 
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 

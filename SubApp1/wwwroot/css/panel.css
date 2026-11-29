@@ -43,6 +43,9 @@
   padding: 1.5rem 1rem 2rem;
 }
 
+.pixel-main  { pointer-events: none; }   /* clicks go through to the room */
+.pixel-panel { pointer-events: auto; }   /* but the content still works */
+
 .pixel-panel {
   width: min(56rem, 100%);
   margin: 0 auto;

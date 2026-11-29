@@ -35,6 +35,19 @@
   image-rendering: pixelated;
 }
 
+/* The cat can be pressed */
+button.pixel-cat {
+  border: 0;
+  padding: 0;
+  background-color: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+}
+button.pixel-cat:focus-visible {
+  outline: 3px solid var(--pixel-focus);
+  outline-offset: 4px;
+}
+
 /* ---------- Furniture ----------
    --w and --h are the sprite's size in image pixels. Position is in % of the window. */
 .pixel-furniture {
