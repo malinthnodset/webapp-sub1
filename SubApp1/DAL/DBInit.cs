@@ -13,6 +13,9 @@ public static class DBInit
 
         await context.Database.MigrateAsync();
 
+        // Furniture is seeded separately, so existing databases also get it
+        FurnitureSeed.Seed(context); 
+
         // Everything is seeded together, so if Courses exist -> the seed has already run
         if (await context.Courses.AnyAsync()) return;
 
