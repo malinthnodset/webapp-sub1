@@ -5,6 +5,7 @@ using SubApp1.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 
 namespace SubApp1.Controllers;
 
@@ -46,6 +47,13 @@ public class QuizController : Controller
     [Authorize(Roles = "TEACHER")]
     public async Task<IActionResult> Create(CreateQuizViewModel vm)
     {
+
+        var userId = GetCurrentUserId();
+        if (userId is null)
+        {
+            return Challenge();
+        }
+
         if (vm.CourseId.HasValue && !await _courseRepository.CourseExists(vm.CourseId.Value))
         {
             ModelState.AddModelError(nameof(vm.CourseId), "Choose an existing course.");
@@ -58,7 +66,7 @@ public class QuizController : Controller
                 Title = vm.Title,
                 Description = vm.Description,
                 CourseId = vm.CourseId.GetValueOrDefault(),
-                CreatedByStudentId = 1,      // TODO: replace with logged-in student id when login exists!
+                CreatedByUserId = userId.Value,   
 
                 // the questions
                 Questions = vm.Question.Select((q, i) => new QuizQuestion
@@ -107,6 +115,14 @@ public class QuizController : Controller
         vm.Courses = new SelectList(courses, "Id", "Code");
     }
 
+    // Helper method - reads the logged-in user's id from their claims (null if missing or invalid)
+    private int? GetCurrentUserId()
+    {
+        var idString = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        return int.TryParse(idString, out var id) ? id : null;
+    }
+
+
     // TAKE QUIZ
     [HttpGet]
     public async Task<IActionResult> Take(int id)
@@ -152,10 +168,15 @@ public class QuizController : Controller
 
         // If modelstate is valid, save and grade the attempt:
 
-        // TODO: add logged in students ID 
-        var studentId = 1;
+        // If modelstate is valid, save and grade the attempt:
+        var userId = GetCurrentUserId();
+        if (userId is null)
+        {
+            return Challenge();
+        }
 
-        var result = await _quizService.GradeQuizAsync(submission, studentId);
+        var result = await _quizService.GradeQuizAsync(submission, userId.Value);
+        // var result = await _quizService.GradeQuizAsync(submission, userId);
         if (result == null)
         {
             _logger.LogWarning("[QuizController] Invalid submission for quiz {QuizId}", submission);
@@ -180,8 +201,13 @@ public class QuizController : Controller
     [HttpGet]
     public async Task<IActionResult> Result(int id)
     {
-        var studentId = 1; // TODO: same logged-in student id as in Submit
-        var result = await _quizService.GetLatestResultAsync(id, studentId);
+        var userId = GetCurrentUserId();
+        if (userId is null)
+        {
+            return Challenge();
+        }
+        var result = await _quizService.GetLatestResultAsync(id, userId.Value);
+
         if (result == null)
         {
             _logger.LogWarning("[QuizController] No attempts found for quiz {QuizId}", id);
