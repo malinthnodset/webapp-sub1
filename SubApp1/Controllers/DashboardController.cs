@@ -28,9 +28,12 @@ public class DashboardController : Controller
     {
         try
         {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            // var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(userIdClaim, out var userId))
+                return Challenge();
+            
             var model = await _service.GetDashboardAsync(userId);
-
 
             model.IsTeacher = User.IsInRole(nameof(Role.TEACHER));
             model.IsStudent = User.IsInRole(nameof(Role.STUDENT));
