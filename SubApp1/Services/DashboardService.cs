@@ -83,7 +83,7 @@ public class DashboardService
                 Quizzes = c.Quizzes
                     .Where(q => query == ""
                                 || c.Title.Contains(query, StringComparison.OrdinalIgnoreCase)
-                                || q.Title.??(query, StringComparison.OrdinalIgnoreCase))
+                                || q.Title.Contains(query, StringComparison.OrdinalIgnoreCase))
                     .Where(q => MatchesStatus(q, status))
                     .ToList()
             })
