@@ -30,7 +30,7 @@
                 <select asp-for="Role" asp-items="Html.GetEnumSelectList<Role>()" class="form-select"></select>
             </div>
             <button type="submit" class="btn btn-primary">Register</button>
-        </form>
+                <a asp-controller="Account" asp-action="Login" class="btn btn-outline-secondary">Logg inn</a></form>
     </div>
 </div>
 
