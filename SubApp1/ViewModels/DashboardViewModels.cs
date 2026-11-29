@@ -12,6 +12,15 @@ public class DashboardViewModel
     // Indicates whether the current user is a teacher or a student
     public bool IsTeacher { get; set; }
     public bool IsStudent { get; set; }
+
+    // User's filter choices, sent back to the view so the form keeps its values
+    public string? Search { get; set; }
+    public int? CourseId { get; set; } // null = "All courses"
+    public string Status { get; set; } = "all"; // "all", "completed", "in-progress" or "not-started"
+    public bool FiltersUsed { get; set; } // shows the Reset button and the "no match" message
+
+    // All courses for the dropdown, so it still lists every course while filtering
+    public List<CourseSummaryViewModel> AllCourses { get; set; } = new();
 }
 
 // Course-info
