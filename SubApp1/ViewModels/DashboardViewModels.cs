@@ -33,6 +33,7 @@ public class CourseSummaryViewModel
     //returns true if the course has at least one quiz and all quizzes are completed
     public bool IsCompleted => Quizzes.Count > 0 && Quizzes.All(q => q.IsCompleted);
     public List<QuizSummaryViewModel> Quizzes { get; set; } = new();
+    public string Code { get; set; } = ""; // e.g. "ITPE3200", shown in bold like Subapp 2
 }
 
 // Quiz info
