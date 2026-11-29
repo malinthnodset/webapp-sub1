@@ -1,16 +1,25 @@
 @model SubApp1.ViewModels.SceneViewModel
 
-@* Purely decorative, so screen readers skip it *@
-<div class="pixel-scene" aria-hidden="true">
-    <div class="pixel-scene__wall"></div>
-    <div class="pixel-scene__baseboard"></div>
-    <div class="pixel-scene__floor"></div>
-    <div class="pixel-furniture pixel-furniture--window"></div>
+<div class="pixel-scene">
+    @* Purely decorative, so screen readers skip it *@
+    <div aria-hidden="true">
+        <div class="pixel-scene__wall"></div>
+        <div class="pixel-scene__baseboard"></div>
+        <div class="pixel-scene__floor"></div>
+        <div class="pixel-furniture pixel-furniture--window"></div>
 
-    @foreach (var slug in Model.FurnitureSlugs)
+        @foreach (var slug in Model.FurnitureSlugs)
+        {
+            <div class="pixel-furniture pixel-furniture--@slug"></div>
+        }
+    </div>
+
+    @if (Model.CatOutOfBox)
     {
-        <div class="pixel-furniture pixel-furniture--@slug"></div>
+        <button type="button" class="pixel-cat pixel-cat--idle" aria-label="Pet the cat"></button>
     }
-
-    <div class="pixel-cat @(Model.CatOutOfBox ? "pixel-cat--idle" : "pixel-cat--box")"></div>
+    else
+    {
+        <div class="pixel-cat pixel-cat--box" aria-hidden="true"></div>
+    }
 </div>

@@ -12,6 +12,44 @@
     <div class="alert alert-danger">@TempData["Error"]</div>
 }
 
+<!-- Filter form: GET puts the choices in the URL, so filters can be bookmarked and the back button works -->
+<form method="get" asp-action="Index" class="row g-2 mb-4">
+    <div class="col-md-5">
+        <input type="search" name="all" value="@Model.Search" class="form-control"
+               placeholder="Search course or quiz" aria-label="Search course or quiz" />
+    </div>
+    <div class="col-md-3">
+        <!-- value="" arrives as null, which means "all courses" -->
+        <select name="courseId" class="form-select" aria-label="Course">
+            <option value="">All courses</option>
+            @foreach (var c in Model.AllCourses)
+            {
+                <option value="@c.Id" selected="@(Model.CourseId == c.Id)">@c.Title</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-2">
+        <select name="status" class="form-select" aria-label="Status">
+            <option value="all">All statuses</option>
+            <option value="completed" selected="@(Model.Status == "completed")">Completed</option>
+            <option value="in-progress" selected="@(Model.Status == "in-progress")">In progress</option>
+            <option value="not-started" selected="@(Model.Status == "not-started")">Not started</option>
+        </select>
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Filter</button>
+        @if (Model.FiltersUsed)
+        {
+            <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+        }
+    </div>
+</form>
+
+@if (Model.FiltersUsed && !Model.Courses.Any())
+{
+    <p class="text-muted">No quizzes match your filters.</p>
+}
+
 <div class="accordion" id="courseAccordion">
     <!--Course items: loops over every course and renders each one as collapsible accordion item with its quiz count and a "checkmark" completion badge-->
     @foreach (var course in Model.Courses)
@@ -59,8 +97,7 @@
                             </a>
                             <span class="badge bg-light text-dark border me-3">@quiz.QuestionCount Questions</span>
                             <span class="text-muted small me-3">@quiz.BestPercentage.ToString("0")%</span>
-                            <span class="text-muted small me-3">@quiz.AttemptCount attempt@(quiz.AttemptCount == 1 ? "" :
-                                                                                                                                                                                                                       "s")</span>
+                            <span class="text-muted small me-3">@quiz.AttemptCount attempt@(quiz.AttemptCount == 1 ? "" :"s")</span>
                                 @if (quiz.IsCompleted)
                                 {
                                     <span class="badge bg-success">✓</span>
