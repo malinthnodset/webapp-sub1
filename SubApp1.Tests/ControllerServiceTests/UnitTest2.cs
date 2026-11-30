@@ -4,7 +4,6 @@ using SubApp1.Controllers;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using NSubstitute;
 
 // Nødt til å putte denne her da SignInResult er i Microsoft.AspNetCore.Identity, men vi har også en 
 // SignInResult i Microsoft.AspNetCore.Mvc. For å unngå navnekonflikt, aliaser vi den fra Identity.

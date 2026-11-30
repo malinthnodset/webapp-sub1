@@ -13,7 +13,11 @@ public class QuizServiceTests
 
     public QuizServiceTests()
     {
-        _service = new QuizService(_repository);
+        var furnitureService = Substitute.For<IFurnitureService>();
+        furnitureService.CheckUnlockAsync(Arg.Any<int>())
+            .Returns(new UnlockResult());
+
+        _service = new QuizService(_repository, furnitureService);
     }
 
     [Fact]
