@@ -76,8 +76,10 @@ public class CourseRepository : ICourseRepository
         try
         {
             var existing = await _db.Courses.FindAsync(course.Id);
-            if (existing == null) return false;
-
+            if (existing == null)
+            {
+                return false;
+            }
             existing.Code = course.Code;
             existing.Name = course.Name;
 

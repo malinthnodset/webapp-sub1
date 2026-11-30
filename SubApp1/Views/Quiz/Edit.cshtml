@@ -1,0 +1,30 @@
+@model SubApp1.ViewModels.EditQuizViewModel
+
+@{
+    ViewData["Title"] = "Edit Quiz";
+}
+
+<h1>Edit the quiz</h1>
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Edit" method="post">
+            <input type="hidden" asp-for="Id" /> <!-- so the course id is posted with the form -->
+
+            <!-- validation errors upon failed submit appear here - screen reader jumps up automatically -->
+            <div asp-validation-summary="ModelOnly" class="create-summary" aria-live="assertive" aria-atomic="true"
+                 tabindex="-1"></div>
+            <div class="mb-3">
+                <label asp-for="Title" class="form-label"></label>
+                <input asp-for="Title" class="form-control" required />
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+
+            <a class="btn btn-secondary" asp-controller="Dashboard" asp-action="Index">Cancel</a>
+            <button type="submit" class="btn btn-primary">Update quiz title</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

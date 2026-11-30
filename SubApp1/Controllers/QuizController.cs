@@ -66,7 +66,7 @@ public class QuizController : Controller
                 Title = vm.Title,
                 Description = vm.Description,
                 CourseId = vm.CourseId.GetValueOrDefault(),
-                CreatedByUserId = userId.Value,   
+                CreatedByUserId = userId.Value,
 
                 // the questions
                 Questions = vm.Question.Select((q, i) => new QuizQuestion
@@ -90,7 +90,51 @@ public class QuizController : Controller
         return View(vm);           // redisplay with the user's input and error messages
     }
 
-    // TODO: UPDATE QUIZ
+    // TODO: GET - UPDATE: QUIZ
+    [HttpGet]
+    [Authorize(Roles = "TEACHER")] // Sørger for at det kun er lærere som kan nå denne siden, til og med når den er direkte skrevet inn i URL.
+    public async Task<IActionResult> Edit(int id)
+    {
+        var quiz = await _quizRepository.GetQuizById(id);
+        if (quiz == null)
+        {
+            _logger.LogWarning("Edit requested for quiz {@id}, but it was not found", id);
+            return NotFound();
+        }
+
+        var vm = new EditQuizViewModel
+        {
+            Id = quiz.Id,
+            Title = quiz.Title
+        };
+        return View(vm);
+    }
+
+    // UPDATE - POST: /Quiz/Edit
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = "TEACHER")]
+    public async Task<IActionResult> Edit(EditQuizViewModel vm)
+    {
+        if (ModelState.IsValid)
+        {
+            var quizHeader = new Quiz
+            {
+                Id = vm.Id,
+                Title = vm.Title
+            };
+            bool returnOk = await _quizRepository.Update(quizHeader);
+            if (returnOk)
+            {
+                _logger.LogInformation("Quiz {@quiz} was updated", quizHeader);
+                return RedirectToAction("Index", "Dashboard");
+            }
+        }
+        _logger.LogWarning("Quiz update failed for quiz {@vm}", vm);
+        return View(vm);
+    }
+
+
 
     // DELETE QUIZ
     [HttpPost]
@@ -106,7 +150,7 @@ public class QuizController : Controller
         }
         _logger.LogWarning("[QuizController] Quiz deletion failed for quiz {@id}", id);
         return RedirectToAction("Index", "Dashboard");
-    }    
+    }
 
     // Helper method - Used by drop down menu on the create quiz-page
     private async Task LoadCourses(CreateQuizViewModel vm)
