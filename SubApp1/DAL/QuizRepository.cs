@@ -35,7 +35,7 @@ public class QuizRepository : IQuizRepository
         }
         catch (Exception e)
         {
-            _logger.LogError("[QuizRepository] quiz FindAsync(id) failed when GetQuizById for QuizId {QuizId:0000}, error message:", e.Message);
+            _logger.LogError("[QuizRepository] quiz FindAsync(id) failed when GetQuizById for QuizId {QuizId:0000}, error message: {e}", id, e.Message);
             throw;
         }
     }
@@ -51,7 +51,7 @@ public class QuizRepository : IQuizRepository
         }
         catch (Exception e)
         {
-            _logger.LogError("[QuizRepository] quiz creation failed for quiz {@quiz}, error message:", e.Message);
+            _logger.LogError("[QuizRepository] quiz creation failed for quiz {@quiz}, error message: {e}", quiz, e.Message);
             throw;
         }
     }

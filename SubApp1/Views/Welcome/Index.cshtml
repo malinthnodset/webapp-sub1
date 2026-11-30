@@ -2,7 +2,9 @@
     ViewData["Title"] = "Velkommen!";
 }
 
-<link rel="stylesheet" href="~/css/welcome.css" />
+@section Styles {
+    <link rel="stylesheet" href="~/css/welcome.css" asp-append-version="true" />
+}
 
 <section class="welcome">
     <h1>Velkommen til StudyBuddy</h1>
